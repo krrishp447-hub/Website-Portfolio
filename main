@@ -1,0 +1,107 @@
+// ... existing code ...
+          {/* Navigation */}
+          <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4">
+            <div className="w-full max-w-4xl bg-slate-900/70 backdrop-blur-2xl border border-white/10 rounded-full px-2 py-2 flex items-center justify-between shadow-2xl hover:border-white/20 transition-all duration-300">
+              <div className="pl-6 text-xl font-extrabold tracking-tighter cursor-pointer flex items-center gap-2" onClick={() => setActiveView('home')}>
+                Krish<span className="text-amber-500">.</span>
+              </div>
+              <div className="hidden md:flex items-center bg-slate-950/50 rounded-full p-1 border border-white/5">
+                {navLinks.map(link => (
+                  <SpotlightButton key={link.id} onClick={() => setActiveView(link.id)} isActive={activeView === link.id}>
+                    {link.label}
+                  </SpotlightButton>
+                ))}
+              </div>
+              <div className="hidden md:block pr-2">
+                {isAdmin ? (
+                  <button onClick={() => { setIsAdmin(false); setActiveView('home'); }} className="bg-slate-800 text-slate-300 font-bold px-6 py-2.5 rounded-full text-sm hover:text-white"><LogOut size={16} /></button>
+                ) : (
+                  <button onClick={() => setActiveView('contact')} className="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-6 py-2.5 rounded-full shadow-lg shadow-amber-500/20 text-sm">Start a Project</button>
+                )}
+              </div>
+              <div className="pr-2 md:hidden">
+                <button className="p-3 bg-slate-800 text-white rounded-full hover:bg-slate-700 border border-white/10" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                  {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
+              </div>
+            </div>
+          </motion.nav>
+
+          {/* Main Content */}
+          <main className="min-h-screen relative z-10 pt-24">
+            <AnimatePresence mode="wait">
+              <motion.div key={activeView} initial={{ opacity: 0, filter: "blur(10px)", y: 20 }} animate={{ opacity: 1, filter: "blur(0px)", y: 0 }} exit={{ opacity: 0, filter: "blur(10px)", y: -20 }} transition={{ duration: 0.4, ease: "easeOut" }}>
+                {activeView === 'home' && <HomeView setView={setActiveView} metrics={cmsData.metrics} mouseX={mouseX} mouseY={mouseY} />}
+                {activeView === 'services' && <ServicesView setView={setActiveView} services={cmsData.services} experience={cmsData.experience} />}
+                {activeView === 'work' && <WorkView portfolio={cmsData.portfolio} />}
+                {activeView === 'ai-demo' && <AIToolView />}
+                {activeView === 'contact' && <ContactView />}
+                {activeView === 'dashboard' && isAdmin && (
+                  <div className="pt-32 pb-24 max-w-7xl mx-auto px-6 min-h-screen">
+                    <h1 className="text-5xl font-bold mb-12 text-white">CMS Dashboard</h1>
+                    <Dashboard title="Portfolio Items" collectionName="portfolio" data={cmsData.portfolio} onUpdate={handleCmsUpdate} />
+                    <Dashboard title="Services" collectionName="services" data={cmsData.services} onUpdate={handleCmsUpdate} />
+                    <Dashboard title="Experience" collectionName="experience" data={cmsData.experience} onUpdate={handleCmsUpdate} />
+                    <Dashboard title="Metrics" collectionName="metrics" data={cmsData.metrics} onUpdate={handleCmsUpdate} />
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+
+          {/* Footer */}
+// ... existing code ...
+                {/* Modals */}
+          <AdminLoginModal isOpen={showAdminModal} onClose={() => setShowAdminModal(false)} onLogin={handleAdminLogin} />
+        </>
+      )}
+    </div>
+  );
+}
+
+// --- UPDATED HOMEVIEW WITH NEW CTA ---
+const HomeView = ({ setView, metrics, mouseX, mouseY }) => {
+  const x = useSpring(mouseX, { stiffness: 100, damping: 30 });
+  const y = useSpring(mouseY, { stiffness: 100, damping: 30 });
+  
+  // Text 3D Tilt
+  const rotateX = useTransform(y, [0, window.innerHeight], [5, -5]);
+  const rotateY = useTransform(x, [0, window.innerWidth], [-5, 5]);
+
+  return (
+    <div className="space-y-32 pb-32">
+      {/* HERO SECTION */}
+      <section className="relative min-h-[90vh] flex items-center pt-24 px-6 perspective-1000">
+          <div className="max-w-7xl mx-auto w-full relative z-10 grid md:grid-cols-2 gap-16 items-center">
+            <motion.div 
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              style={{ rotateX, rotateY, z: 100, perspective: 1000 }}
+              transition={{ duration: 1, ease: "easeOut" }}
+            >
+              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-800/40 backdrop-blur-xl border border-white/10 text-amber-400 text-sm font-bold uppercase tracking-wider mb-8 shadow-lg shadow-black/20">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                </span>
+                Available for New Clients
+              </div>
+              <h1 className="text-6xl md:text-8xl font-black leading-[1.1] mb-8 tracking-tight">
+                Turn one video into a <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 animate-gradient-x">month of growth.</span>
+              </h1>
+              <p className="text-xl md:text-2xl text-slate-300 mb-12 max-w-lg leading-relaxed font-light">
+                Mumbai-based Social Media Manager. I repurpose long-form content into high-performing shorts, reels, and posts.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-6">
+                <button onClick={() => setView('contact')} className="px-8 py-4 rounded-2xl font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-slate-900 hover:scale-105 transition-all shadow-lg shadow-amber-500/25 flex items-center gap-2">
+                  Start a Project <ArrowRight size={20} />
+                </button>
+                <button onClick={() => setView('work')} className="px-8 py-4 rounded-2xl font-bold bg-slate-800/40 border border-white/10 text-slate-200 hover:bg-slate-800/60 hover:border-amber-500/30 transition-all">
+                  View Portfolio
+                </button>
+              </div>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0,
